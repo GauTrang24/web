@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,6 +30,11 @@ app.include_router(phan_tich.router)
 app.include_router(tai_san.router)
 app.include_router(kiem_ke.router)
 app.include_router(tu_dong.router)
+
+
+@app.get("/", include_in_schema=False)
+def homepage():
+    return RedirectResponse(url="/labdesk/")
 
 
 @app.get("/api/suc-khoe")
