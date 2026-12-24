@@ -4,6 +4,7 @@ Chạy: uvicorn app.main:app --reload    → http://localhost:8000/docs
 """
 import sqlite3
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
@@ -19,7 +20,15 @@ from .db_ops import DataError
 from .audit_ops import append_audit_log, list_audit_log
 from .auth import current_owner, current_staff
 from . import accounts, phan_tich
-app = FastAPI(title="CK10 - Lab Asset Management", version="0.1.0")
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    agent_store.initialize()
+    yield
+
+
+app = FastAPI(title="CK10 - Lab Asset Management", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=config.ALLOWED_ORIGINS,  # không dùng "*"
                    allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type", "Authorization"])
 
